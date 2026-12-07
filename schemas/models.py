@@ -1,8 +1,9 @@
 """Pydantic v2 models for the HoneyGuard MCP agent."""
 from __future__ import annotations
 
+import ipaddress
+
 from pydantic import BaseModel, Field, field_validator
-import re
 
 
 class IPReputationResult(BaseModel):
@@ -26,9 +27,10 @@ class IPReputationResult(BaseModel):
     @classmethod
     def validate_ip(cls, v: str) -> str:
         """Validate IPv4 format."""
-        if not re.match(r"^(\d{1,3}\.){3}\d{1,3}$", v):
-            raise ValueError(f"Invalid IPv4: {v!r}")
-        return v
+        try:
+            return str(ipaddress.IPv4Address(v))
+        except ValueError as exc:
+            raise ValueError(f"Invalid IPv4: {v!r}") from exc
 
 
 class FirewallRule(BaseModel):
@@ -38,7 +40,7 @@ class FirewallRule(BaseModel):
         ip: IPv4 address to block.
         command: Full iptables DROP command string.
         reason: Human-readable block reason (sanitised).
-        requires_review: Always True — HITL enforcement before execution.
+        requires_review: Always True -- HITL enforcement before execution.
     """
 
     ip: str

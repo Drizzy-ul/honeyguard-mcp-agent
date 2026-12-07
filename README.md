@@ -363,7 +363,7 @@ Accra, Ghana
 
 - GitHub: [@Drizzy-ul](https://github.com/Drizzy-ul)
 - Email: kelvinamarteywinston@gmail.com
-- LinkedIn: [linkedin.com/in/kelvin-winston](https://www.linkedin.com/in/kelvin-winston)
+- LinkedIn: [linkedin.com/in/kelvin-winston](https://www.linkedin.com/in/kelvin-amartey-winston-2935b8386/)
 
 ---
 
