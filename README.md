@@ -21,7 +21,7 @@ HoneyGuard MCP Agent is a production-ready AI security system that bridges a **h
 
 1. **Enriches** the attacking IP with threat-intelligence scoring
 2. **Classifies** the attack technique using RAG-powered MITRE ATT&CK retrieval
-3. **Generates** a firewall DROP rule — gated behind mandatory human review (HITL)
+3. **Generates** a firewall DROP rule, gated behind mandatory human review (HITL)
 4. **Maintains** full session memory for multi-turn attacker tracking
 
 All LLM inputs and outputs pass through OWASP LLM Top-10 guardrails before any action is taken.
@@ -75,14 +75,14 @@ Honeypot Alert (raw text)
 
 | Feature | Detail |
 |---------|--------|
-| **MCP Server** | FastMCP 2.0 — exposes 3 typed tools via the Model Context Protocol |
+| **MCP Server** | FastMCP 2.0, exposing 3 typed tools via the Model Context Protocol |
 | **RAG Pipeline** | MITRE ATT&CK catalog embedded with `sentence-transformers` (offline, no API key) into ChromaDB; cosine-similarity retrieval |
 | **LLM Agent** | LangChain `create_tool_calling_agent` orchestrating GPT-4o-mini across up to 6 tool-call iterations |
-| **Session Memory** | `ConversationBufferMemory` (session-scoped) — tracks attacker behaviour across multi-turn alerts |
+| **Session Memory** | `ConversationBufferMemory` (session-scoped); tracks attacker behaviour across multi-turn alerts |
 | **OWASP Guardrails** | Prompt injection detection (LLM01), output sanitisation (LLM02), PII scrubbing (LLM06) |
-| **HITL Enforcement** | All generated firewall rules carry `requires_review = True` — no command executes automatically |
+| **HITL Enforcement** | All generated firewall rules carry `requires_review = True`; no command executes automatically |
 | **Pydantic v2 Schemas** | Fully validated I/O models for `IPReputationResult`, `FirewallRule`, `ThreatAssessment` |
-| **Zero-Network Tests** | Full pytest suite (20+ tests) using ChromaDB `EphemeralClient` — no API keys needed |
+| **Zero-Network Tests** | Full pytest suite (20+ tests) using ChromaDB `EphemeralClient` with no API keys needed |
 | **GitHub Actions CI** | 4-job pipeline: Lint (ruff), Test, Schema Validation, Guardrails Check |
 
 ---
@@ -165,7 +165,7 @@ Performs semantic similarity search over the embedded MITRE ATT&CK catalog and r
 
 ### `generate_firewall_rule(ip: str, reason: str) -> FirewallRule`
 
-Generates a shell-injection-safe `iptables DROP` rule. The `requires_review` flag is **always `True`** — no rule is applied without human confirmation (HITL pattern).
+Generates a shell-injection-safe `iptables DROP` rule. The `requires_review` flag is **always `True`**; no rule is applied without human confirmation (HITL pattern).
 
 ```python
 FirewallRule(
@@ -180,7 +180,7 @@ FirewallRule(
 
 ## RAG Pipeline
 
-The retrieval pipeline operates entirely **offline** — no external API calls needed during retrieval.
+The retrieval pipeline operates entirely **offline**, with no external API calls needed during retrieval.
 
 ```
 1. Catalog load   -- rag/mitre_data.py  (10 MITRE ATT&CK Enterprise techniques)
@@ -223,7 +223,7 @@ All agent inputs and outputs pass through `guardrails/owasp.py` before processin
 | **LLM02** | Insecure Output Handling | All LLM output sanitised before returning to caller or downstream systems |
 | **LLM06** | Sensitive Information Disclosure | PII scrubbing: emails `[REDACTED_EMAIL]`, internal IPs `[INTERNAL_IP]`, API keys `[REDACTED_KEY]` |
 
-**Example — blocked injection:**
+**Example: blocked injection:**
 ```python
 from guardrails.owasp import validate_input
 
@@ -309,7 +309,7 @@ Push / PR to main
        +-- [Guardrails Check]  pytest test_guardrails.py + test_schemas.py
 ```
 
-No real API key is used in CI — `OPENAI_API_KEY=test-key` is set for environment completeness only.
+No real API key is used in CI; `OPENAI_API_KEY=test-key` is set for environment completeness only.
 
 ---
 
@@ -319,7 +319,7 @@ No real API key is used in CI — `OPENAI_API_KEY=test-key` is set for environme
 Automatically applying network firewall rules from LLM output is a critical security risk. Even a well-prompted model can hallucinate IPs or generate overly broad CIDR blocks. The HITL gate ensures a human reviews every suggested rule before it touches production infrastructure.
 
 **Why local embeddings (sentence-transformers) instead of OpenAI embeddings?**
-Threat intelligence data — including attacker IPs, attack patterns, and honeypot signatures — is sensitive. Sending it to a third-party embedding API creates a data-exfiltration surface. `all-MiniLM-L6-v2` runs entirely locally, keeping threat data on-premises.
+Threat intelligence data, including attacker IPs, attack patterns, and honeypot signatures, is sensitive. Sending it to a third-party embedding API creates a data-exfiltration surface. `all-MiniLM-L6-v2` runs entirely locally, keeping threat data on-premises.
 
 **Why deterministic temperature (`temperature=0.0`)?**
 Threat triage requires reproducible, auditable outputs. A temperature of 0 ensures the same alert always produces the same classification, making post-incident forensics reliable.
